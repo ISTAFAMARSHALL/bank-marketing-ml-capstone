@@ -4,6 +4,15 @@
 
 **Flatiron School — Data Analytics Capstone Project 2**
 
+
+### Interactive Dashboard
+
+**[View the Live Streamlit Dashboard](https://bank-marketing-ml-capstone.streamlit.app/)**
+
+Explore the project's machine learning results, validation-versus-test performance, conversion lift, and illustrative business impact scenarios.
+
+The final model achieved 1.20× conversion lift on the chronological test set, below the project's predefined 1.50× acceptance criterion.
+
 ### Bottom Line Up Front (BLUF)
 
 This project developed an end-to-end machine learning pipeline to predict which bank customers are more likely to subscribe to a term deposit before a marketing contact.
