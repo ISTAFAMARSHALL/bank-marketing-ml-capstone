@@ -5,13 +5,22 @@
 **Flatiron School — Data Analytics Capstone Project 2**
 
 
-### Interactive Dashboard
 
-**[View the Live Streamlit Dashboard](https://bank-marketing-ml-capstone.streamlit.app/)**
+## Interactive Dashboard
 
-Explore the project's machine learning results, validation-versus-test performance, conversion lift, and illustrative business impact scenarios.
+**[Launch the Live Streamlit Dashboard](https://bank-marketing-ml-capstone.streamlit.app/)**
 
-The final model achieved 1.20× conversion lift on the chronological test set, below the project's predefined 1.50× acceptance criterion.
+The dashboard provides five sections:
+
+1. **Executive Overview:** Business objectives, dataset statistics, and key findings.
+2. **Model Performance:** Validation and test metrics, precision-recall curves, calibration, and conversion lift.
+3. **Business Impact:** Historical top-20% targeting results and an interactive hypothetical campaign calculator.
+4. **Exploratory Analysis:** Customer demographics, prior campaign outcomes, economic indicators, and temporal trends.
+5. **Explainability & Fairness:** Permutation importance, age-group selection rates, and responsible-use limitations.
+
+The final model achieved **1.20× conversion lift** on the chronological holdout test set, below the predefined **1.50× acceptance criterion**.
+
+The dashboard is an educational analytical application, not a live banking prediction or marketing decision system.
 
 ### Bottom Line Up Front (BLUF)
 
