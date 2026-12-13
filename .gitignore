@@ -221,3 +221,37 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ============================================================
+# FLATIRON CAPSTONE PROJECT 2 - PROJECT-SPECIFIC RULES
+# ============================================================
+
+# Downloaded UCI Bank Marketing dataset
+# The notebook downloads the dataset automatically.
+data/*.csv
+data/*.zip
+
+# Environment files containing possible secrets
+.env.*
+!.env.example
+
+# Local Jupyter checkpoints
+.ipynb_checkpoints/
+
+# macOS system files
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Serialized machine learning models
+# Keep these local unless intentionally publishing artifacts.
+*.joblib
+*.pkl
+
+# Temporary analysis files
+*.tmp
+*.bak
+
+# Local Streamlit credentials
+.streamlit/secrets.toml
+
