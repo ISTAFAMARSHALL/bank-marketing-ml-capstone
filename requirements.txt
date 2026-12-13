@@ -7,3 +7,5 @@ scipy
 ipython
 ipykernel
 jupyter
+streamlit
+plotly
