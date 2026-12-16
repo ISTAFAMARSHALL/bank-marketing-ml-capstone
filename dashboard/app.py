@@ -307,14 +307,18 @@ with tab2:
                     hide_index=True,
                     use_container_width=True,
                     column_config={
-                        "Precision": st.column_config.
-                            NumberColumn(format="%.2f"),
-                        "Lift": st.column_config.
-                            NumberColumn(format="%.3f×"),
-                        "Subscriber Capture Rate":
-                            st.column_config.NumberColumn(
-                                format="%.2f"
-                            )
+                        "Precision": st.column_config.NumberColumn(
+                            "Precision",
+                            format="%.2f"
+                        ),
+                        "Lift": st.column_config.NumberColumn(
+                            "Lift",
+                            format="%.3f"
+                        ),
+                        "Subscriber Capture Rate": st.column_config.NumberColumn(
+                            "Subscriber Capture Rate",
+                            format="%.2f"
+                        )
                     }
                 )
 
