@@ -309,7 +309,7 @@ with tab2:
                     column_config={
                         "Precision": st.column_config.NumberColumn(
                             "Precision",
-                            format="%.2f"
+                            format="percent"
                         ),
                         "Lift": st.column_config.NumberColumn(
                             "Lift",
@@ -317,7 +317,7 @@ with tab2:
                         ),
                         "Subscriber Capture Rate": st.column_config.NumberColumn(
                             "Subscriber Capture Rate",
-                            format="%.2f"
+                            format="%percent"
                         )
                     }
                 )
