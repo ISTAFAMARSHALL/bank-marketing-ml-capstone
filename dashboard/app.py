@@ -1,14 +1,7 @@
 
 # ============================================================
 # BANK MARKETING ML CAPSTONE
-# INTERACTIVE STREAMLIT DASHBOARD
-# ============================================================
-#
-# Flatiron School - Data Analytics Capstone Project 2
-#
-# Educational decision-support prototype.
-# No live banking predictions or customer data.
-#
+# Instructor-Aligned Streamlit Dashboard
 # ============================================================
 
 from pathlib import Path
@@ -17,270 +10,174 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-
-# ============================================================
-# 1. APPLICATION CONFIGURATION
-# ============================================================
-
 st.set_page_config(
     page_title="Bank Marketing ML Capstone",
     page_icon="📊",
     layout="wide",
-    initial_sidebar_state="expanded"
 )
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-FIGURES_DIR = PROJECT_ROOT / "figures"
+ROOT = Path(__file__).resolve().parent.parent
+FIGURES = ROOT / "figures"
+CAPACITY_FILE = ROOT / "validation_capacity_results.csv"
 
-DASHBOARD_URL = (
-    "https://bank-marketing-ml-capstone.streamlit.app/"
-)
-
-GITHUB_URL = (
+REPO_URL = (
     "https://github.com/ISTAFAMARSHALL/"
     "bank-marketing-ml-capstone"
 )
 
-UCI_URL = (
-    "https://archive.ics.uci.edu/"
-    "dataset/222/bank+marketing"
-)
+SELECTED_MODEL = "Tuned Logistic Regression"
 
-# Final results from the completed notebook.
-TRAIN_PREVALENCE = 0.0557
-VALIDATION_PREVALENCE = 0.1065
-TEST_PREVALENCE = 2376 / 6179
+TRAIN_RATE = 0.0557
+VAL_RATE = 658 / 6178
+TEST_RATE = 2376 / 6179
 
-VALIDATION_LIFT = 2.0434
-TEST_LIFT = 1.1972
-LIFT_TARGET = 1.50
-
-TEST_TOP20_CONTACTS = 1236
-TEST_TOP20_SUBSCRIPTIONS = 569
-TEST_TOP20_RATE = (
-    TEST_TOP20_SUBSCRIPTIONS
-    / TEST_TOP20_CONTACTS
-)
+VAL_LIFT = 1.7319621093634727
+TEST_LIFT = 0.6690836357098493
+ACCEPTANCE_TARGET = 1.50
 
 
-# ============================================================
-# 2. SHARED HELPER FUNCTIONS
-# ============================================================
+# ------------------------------------------------------------
+# Shared functions
+# ------------------------------------------------------------
+
+@st.cache_data
+def load_capacity_data():
+    if CAPACITY_FILE.exists():
+        return pd.read_csv(CAPACITY_FILE)
+    return None
+
 
 def show_figure(filename, caption=None):
-    """Display a saved PNG figure from the repository."""
+    path = FIGURES / filename
 
-    figure_path = FIGURES_DIR / filename
-
-    if figure_path.is_file():
-        st.image(
-            str(figure_path),
-            use_container_width=True
-        )
+    if path.exists():
+        st.image(str(path), use_container_width=True)
 
         if caption:
             st.caption(caption)
-
     else:
-        st.info(
-            f"Figure not available: {filename}. "
-            "Check the figures directory in GitHub."
-        )
+        st.info(f"Chart not found: {filename}")
 
 
-def section_intro(title, description):
-    """Display a consistent section heading."""
-
-    st.subheader(title)
-    st.write(description)
-
-
-def show_research_warning():
-    """Explain limitations of the historical results."""
-
+def show_limitations():
     st.warning(
-        "These results are retrospective and observational. "
-        "The model did not meet the 1.50× final test lift "
-        "criterion and is not recommended for deployment."
+        "These findings describe retrospective historical "
+        "targeting, not causal effects or a live banking "
+        "prediction system. The selected model failed "
+        "the final 1.50× lift acceptance criterion."
     )
 
 
-# ============================================================
-# 3. SIDEBAR
-# ============================================================
+capacity_data = load_capacity_data()
+
+
+# ------------------------------------------------------------
+# Sidebar
+# ------------------------------------------------------------
 
 with st.sidebar:
-
     st.title("📊 ML Capstone")
-    st.caption("Bank Marketing Subscription Prediction")
+    st.caption("Flatiron School — Capstone Project 2")
+
+    st.markdown("### Model")
+    st.write(SELECTED_MODEL)
+
+    st.metric("Validation Lift", "1.73×")
+    st.metric("Final Test Lift", "0.67×")
+
+    st.caption("Acceptance target: 1.50×")
 
     st.divider()
-
-    st.markdown("### Project Information")
-
-    st.write("**Institution:** Flatiron School")
-    st.write("**Project:** Data Analytics Capstone 2")
-    st.write("**Model:** Logistic Regression")
-    st.write("**Dataset:** UCI Bank Marketing")
-
-    st.divider()
-
-    st.markdown("### Project Links")
 
     st.link_button(
         "GitHub Repository",
-        GITHUB_URL,
+        REPO_URL,
         use_container_width=True
     )
-
-    st.link_button(
-        "UCI Dataset",
-        UCI_URL,
-        use_container_width=True
-    )
-
-    st.divider()
-
-    st.markdown("### Final Evaluation")
-
-    st.metric(
-        "Test ROC-AUC",
-        "0.5985"
-    )
-
-    st.metric(
-        "Test Conversion Lift",
-        "1.20×"
-    )
-
-    st.caption("Required benchmark: ≥ 1.50×")
-
-    st.divider()
 
     st.caption(
-        "Historical research project using "
-        "Portuguese bank marketing data "
-        "from 2008–2010."
+        "UCI Bank Marketing | Portugal | 2008–2010"
     )
 
 
-# ============================================================
-# 4. PAGE HEADER
-# ============================================================
+# ------------------------------------------------------------
+# Main heading
+# ------------------------------------------------------------
 
 st.title("Bank Marketing Subscription Prediction")
 
 st.caption(
-    "An End-to-End Machine Learning Pipeline "
-    "for Marketing Optimization"
-)
-
-st.markdown(
-    "**Flatiron School — Data Analytics Capstone Project 2**"
+    "Predicting term deposit subscriptions using "
+    "historical pre-campaign customer information."
 )
 
 st.info(
-    "Research prototype only. The selected model "
-    "achieved 2.04× conversion lift on validation "
-    "but only 1.20× on the final chronological test, "
-    "below the predefined 1.50× acceptance target."
+    "Central business question: How many subscribers "
+    "can each targeting strategy identify with the "
+    "same number of outreach calls?"
 )
 
-
-# ============================================================
-# 5. DASHBOARD NAVIGATION
-# ============================================================
-
-tab1, tab2, tab3, tab4, tab5 = st.tabs([
+tabs = st.tabs([
     "Executive Overview",
+    "Equal-Call Targeting",
     "Model Performance",
-    "Business Impact",
     "Exploratory Analysis",
-    "Explainability & Fairness"
+    "Explainability & Fairness",
+    "Business Impact"
 ])
 
+tab1, tab2, tab3, tab4, tab5, tab6 = tabs
+
 
 # ============================================================
-# TAB 1 - EXECUTIVE OVERVIEW
+# TAB 1 — EXECUTIVE OVERVIEW
 # ============================================================
 
 with tab1:
-
     st.header("Executive Overview")
 
     c1, c2, c3, c4 = st.columns(4)
 
-    c1.metric(
-        "Dataset Records",
-        "41,188"
-    )
-
-    c2.metric(
-        "Models Compared",
-        "3"
-    )
-
-    c3.metric(
-        "Final Test ROC-AUC",
-        "0.5985"
-    )
-
-    c4.metric(
-        "Final Test Lift",
-        "1.20×"
-    )
-
-    st.divider()
-
-    section_intro(
-        "Business Problem",
-        "A hypothetical retail bank wants to prioritize "
-        "customers more likely to subscribe to a term "
-        "deposit before marketing contact."
-    )
+    c1.metric("Dataset Records", "41,188")
+    c2.metric("Models Compared", "3")
+    c3.metric("Validation Lift", "1.73×")
+    c4.metric("Final Test Lift", "0.67×")
 
     st.markdown("""
-    This project develops an end-to-end machine learning
-    pipeline to estimate subscription probabilities and
-    evaluate whether predictive ranking can improve
-    marketing resource allocation.
+    ### Business Objective
 
-    The project compares three classification algorithms:
+    Rank customers before a new marketing campaign
+    begins, using information available before outreach.
 
-    1. Logistic Regression
-    2. Random Forest
-    3. Gradient Boosting
+    The project compares random selection, a simple
+    prior-success rule, and three classifiers at
+    identical outreach capacity.
 
-    **Selected model:** Unweighted Logistic Regression,
-    with regularization strength C = 1.0.
+    **Selected model:** Tuned Logistic Regression,
+    selected on validation data only.
 
-    The system is an educational decision-support
-    prototype, not an automated banking decision system.
+    **Final finding:** The model identified 318
+    subscribers with 1,236 test calls, compared with
+    845 subscribers for the simple prior-success rule.
+
+    The model is not recommended for deployment.
     """)
 
-    st.divider()
-
-    st.subheader("Historical Subscription Rates")
-
     prevalence = pd.DataFrame({
-        "Period": [
-            "Training",
-            "Validation",
-            "Final Test"
-        ],
+        "Partition": ["Training", "Validation", "Test"],
         "Subscription Rate (%)": [
-            TRAIN_PREVALENCE * 100,
-            VALIDATION_PREVALENCE * 100,
-            TEST_PREVALENCE * 100
+            TRAIN_RATE * 100,
+            VAL_RATE * 100,
+            TEST_RATE * 100
         ]
     })
 
     fig = px.bar(
         prevalence,
-        x="Period",
+        x="Partition",
         y="Subscription Rate (%)",
         text="Subscription Rate (%)",
-        title="Subscription Prevalence Across Time"
+        title="Temporal Subscription Prevalence"
     )
 
     fig.update_traces(
@@ -288,62 +185,193 @@ with tab1:
         textposition="outside"
     )
 
-    fig.update_layout(
-        yaxis_title="Subscription Rate (%)",
-        xaxis_title="Dataset Partition"
-    )
-
-    st.plotly_chart(
-        fig,
-        use_container_width=True
-    )
+    st.plotly_chart(fig, use_container_width=True)
 
     st.warning(
-        "Subscription prevalence increased substantially "
-        "between the training and test periods. "
-        "This historical distribution shift limits "
-        "the reliability of forward-looking predictions."
+        "The historical subscription rate increases "
+        "from 5.57% in training to 38.45% on the "
+        "final test partition, indicating a major "
+        "challenge for temporal generalization."
     )
-
-    st.divider()
-
-    st.subheader("Bottom Line Up Front")
-
-    st.markdown("""
-    The machine learning pipeline was successfully
-    implemented, with reproducible preprocessing,
-    chronological validation, model comparison,
-    explainability, and fairness analysis.
-
-    The selected model achieved **2.04× lift on
-    validation** but only **1.20× on the final test**.
-
-    Because the final result is below the 1.50× target
-    and probability calibration deteriorated, the
-    model is **not recommended for operational use**.
-
-    The project illustrates the importance of
-    independent testing and transparent reporting
-    when machine learning models face distribution shift.
-    """)
 
 
 # ============================================================
-# TAB 2 - MODEL PERFORMANCE
+# TAB 2 — EQUAL-CALL TARGETING
 # ============================================================
 
 with tab2:
+    st.header("Equal-Call Targeting Comparison")
 
-    st.header("Model Performance")
-
-    section_intro(
-        "Validation vs. Final Test",
-        "The selected Logistic Regression model was "
-        "evaluated on later historical records using "
-        "an untouched chronological holdout test set."
+    st.write(
+        "Compare strategies on exactly the same "
+        "6,178 validation records, using the same "
+        "outreach capacity for every strategy."
     )
 
-    performance = pd.DataFrame({
+    if capacity_data is None:
+        st.error(
+            "Missing validation_capacity_results.csv. "
+            "Upload it to the GitHub repository root."
+        )
+
+    else:
+        required_columns = {
+            "Strategy",
+            "Capacity",
+            "Calls",
+            "Subscribers_Found",
+            "Precision_at_Capacity",
+            "Lift",
+            "Capture_Rate"
+        }
+
+        if not required_columns.issubset(
+            capacity_data.columns
+        ):
+            st.error(
+                "The dashboard CSV is missing "
+                "required columns."
+            )
+
+        else:
+            outreach_pct = st.slider(
+                "Available outreach capacity (%)",
+                min_value=5,
+                max_value=100,
+                value=20,
+                step=5
+            )
+
+            selected_capacity = outreach_pct / 100
+
+            comparison = capacity_data.loc[
+                (
+                    capacity_data["Capacity"]
+                    - selected_capacity
+                ).abs() < 0.000001
+            ].copy()
+
+            comparison = comparison.sort_values(
+                "Subscribers_Found",
+                ascending=False
+            )
+
+            if comparison.empty:
+                st.error(
+                    "No results were found for "
+                    "the selected capacity."
+                )
+            else:
+                calls = int(comparison["Calls"].iloc[0])
+
+                c1, c2, c3 = st.columns(3)
+
+                c1.metric(
+                    "Capacity",
+                    f"{outreach_pct}%"
+                )
+
+                c2.metric(
+                    "Calls per Strategy",
+                    f"{calls:,}"
+                )
+
+                c3.metric(
+                    "Validation Base Rate",
+                    f"{VAL_RATE:.2%}"
+                )
+
+                shown = comparison.rename(columns={
+                    "Strategy": "Strategy",
+                    "Calls": "Calls",
+                    "Subscribers_Found":
+                        "Subscribers Found",
+                    "Precision_at_Capacity":
+                        "Precision",
+                    "Lift": "Lift",
+                    "Capture_Rate":
+                        "Subscriber Capture Rate"
+                })
+
+                st.dataframe(
+                    shown[
+                        [
+                            "Strategy",
+                            "Calls",
+                            "Subscribers Found",
+                            "Precision",
+                            "Lift",
+                            "Subscriber Capture Rate"
+                        ]
+                    ],
+                    hide_index=True,
+                    use_container_width=True,
+                    column_config={
+                        "Precision": st.column_config.
+                            NumberColumn(format="%.2f"),
+                        "Lift": st.column_config.
+                            NumberColumn(format="%.3f×"),
+                        "Subscriber Capture Rate":
+                            st.column_config.NumberColumn(
+                                format="%.2f"
+                            )
+                    }
+                )
+
+                st.caption(
+                    "Precision and capture rate in the "
+                    "table are proportions; multiply by "
+                    "100 to express them as percentages."
+                )
+
+                fig = px.bar(
+                    comparison,
+                    x="Strategy",
+                    y="Subscribers_Found",
+                    text="Subscribers_Found",
+                    title=(
+                        "Subscribers Found With "
+                        f"{calls:,} Calls"
+                    )
+                )
+
+                fig.update_layout(
+                    xaxis_title="Targeting Strategy",
+                    yaxis_title="Subscribers Found",
+                    xaxis_tickangle=-20
+                )
+
+                st.plotly_chart(
+                    fig,
+                    use_container_width=True
+                )
+
+                st.caption(
+                    "Random Selection uses a single "
+                    "seeded draw. The selected model "
+                    "appears separately from the three "
+                    "original classifiers."
+                )
+
+    st.subheader("Original Five-Strategy Comparison")
+    show_figure("targeting_comparison.png")
+
+    st.info(
+        "Model selection used validation results only. "
+        "Changing the slider explores historical "
+        "capacity trade-offs; it does not rerun "
+        "model selection."
+    )
+
+
+# ============================================================
+# TAB 3 — MODEL PERFORMANCE
+# ============================================================
+
+with tab3:
+    st.header("Validation vs. Final Test")
+
+    metrics = pd.DataFrame({
         "Metric": [
             "Average Precision",
             "ROC-AUC",
@@ -352,55 +380,38 @@ with tab2:
             "Brier Score"
         ],
         "Validation": [
-            0.2088,
-            0.6702,
-            0.2176,
-            VALIDATION_LIFT,
-            0.0915
+            0.1770,
+            0.6185,
+            228 / 1236,
+            VAL_LIFT,
+            0.0998
         ],
         "Final Test": [
-            0.4535,
-            0.5985,
-            TEST_TOP20_RATE,
+            0.3614,
+            0.4443,
+            318 / 1236,
             TEST_LIFT,
-            0.2712
+            0.3151
         ]
     })
 
     st.dataframe(
-        performance,
+        metrics,
         hide_index=True,
         use_container_width=True
     )
 
-    st.caption(
-        "Higher Average Precision, ROC-AUC, and lift "
-        "are generally preferable. Lower Brier scores "
-        "indicate better probability prediction quality. "
-        "Average Precision is sensitive to prevalence."
-    )
-
-    st.divider()
-
-    st.subheader("Conversion Lift Comparison")
-
-    lift_data = pd.DataFrame({
-        "Period": [
-            "Validation",
-            "Final Test"
-        ],
-        "Conversion Lift": [
-            VALIDATION_LIFT,
-            TEST_LIFT
-        ]
+    lift_df = pd.DataFrame({
+        "Period": ["Validation", "Final Test"],
+        "Conversion Lift": [VAL_LIFT, TEST_LIFT]
     })
 
     fig = px.bar(
-        lift_data,
+        lift_df,
         x="Period",
         y="Conversion Lift",
         text="Conversion Lift",
-        title="Conversion Lift at Top 20% Outreach Capacity"
+        title="Selected Model: Lift@20%"
     )
 
     fig.update_traces(
@@ -409,595 +420,301 @@ with tab2:
     )
 
     fig.add_hline(
-        y=LIFT_TARGET,
+        y=ACCEPTANCE_TARGET,
         line_dash="dash",
-        line_color="red",
-        annotation_text="Target: 1.50×"
+        annotation_text="Target 1.50×"
     )
 
-    fig.update_layout(
-        yaxis_title="Conversion Lift",
-        yaxis_range=[0, 2.5]
+    st.plotly_chart(fig, use_container_width=True)
+
+    st.subheader("Precision-Recall Curves")
+
+    left, right = st.columns(2)
+
+    with left:
+        st.write("Validation")
+        show_figure("validation_precision_recall.png")
+
+    with right:
+        st.write("Final Test")
+        show_figure("final_test_pr_curve.png")
+
+    st.subheader("Calibration")
+
+    left, right = st.columns(2)
+
+    with left:
+        show_figure("tuned_logistic_calibration.png")
+
+    with right:
+        show_figure("final_test_calibration.png")
+
+    st.warning(
+        "On the final test set, mean predicted "
+        "probability was 12.44%, while observed "
+        "subscription prevalence was 38.45%. "
+        "The model substantially underestimated "
+        "the positive outcome rate."
     )
 
-    st.plotly_chart(
-        fig,
+    st.subheader("Final Test Business Comparison")
+
+    test_business = pd.DataFrame({
+        "Strategy": [
+            "Random Selection",
+            "Prior-Success Rule",
+            SELECTED_MODEL
+        ],
+        "Calls": [1236, 1236, 1236],
+        "Subscribers Found": [491, 845, 318],
+        "Lift": [1.0331, 1.7779, TEST_LIFT]
+    })
+
+    st.dataframe(
+        test_business,
+        hide_index=True,
         use_container_width=True
     )
 
-    show_research_warning()
+    show_figure("final_business_comparison.png")
 
-    st.divider()
-
-    st.subheader("Precision-Recall Analysis")
-
-    left, right = st.columns(2)
-
-    with left:
-        st.markdown("**Validation Period**")
-        show_figure(
-            "validation_precision_recall.png"
-        )
-
-    with right:
-        st.markdown("**Final Test Period**")
-        show_figure(
-            "final_test_pr_curve.png"
-        )
-
-    st.caption(
-        "Precision-recall curves evaluate the model's "
-        "ability to identify subscribers across "
-        "classification thresholds."
-    )
-
-    st.divider()
-
-    st.subheader("Probability Calibration")
-
-    left, right = st.columns(2)
-
-    with left:
-        st.markdown("**Model Calibration Comparison**")
-
-        show_figure(
-            "tuned_logistic_calibration.png"
-        )
-
-    with right:
-        st.markdown("**Final Test Calibration**")
-
-        show_figure(
-            "final_test_calibration.png"
-        )
-
-    st.warning(
-        "Mean predicted probability on the final test "
-        "period was approximately 21.95%, while the "
-        "observed subscription rate was 38.45%. "
-        "The model substantially underestimated "
-        "subscription probabilities."
-    )
-
-    st.divider()
-
-    st.subheader("Model Selection Rationale")
-
-    st.markdown("""
-    Unweighted Logistic Regression (C = 1.0) was
-    selected based on validation ranking performance,
-    top-20% targeting lift, and probability quality.
-
-    A separate hyperparameter search selected C = 0.1,
-    but it did not improve validation performance.
-
-    The selected model was frozen before evaluating
-    the final chronological test period.
-
-    The final test results were reported without
-    additional model selection or tuning.
-    """)
+    show_limitations()
 
 
 # ============================================================
-# TAB 3 - BUSINESS IMPACT
+# TAB 4 — EXPLORATORY DATA ANALYSIS
 # ============================================================
 
-with tab3:
-
-    st.header("Illustrative Business Impact")
+with tab4:
+    st.header("Exploratory Data Analysis")
 
     st.write(
-        "Explore hypothetical outreach scenarios using "
-        "observed final test-period subscription rates."
+        "Historical customer, campaign, and "
+        "economic trends before feature exclusion."
     )
 
-    st.info(
-        "This calculator is not a live prediction tool. "
-        "It extrapolates historical conversion rates "
-        "to illustrate potential differences under "
-        "specified assumptions."
+    st.subheader("Outcome Distribution")
+    show_figure("target_distribution.png")
+
+    st.subheader("Customer Characteristics")
+
+    left, right = st.columns(2)
+
+    with left:
+        show_figure("age_by_subscription.png")
+        show_figure("conversion_by_job.png")
+
+    with right:
+        show_figure("conversion_by_education.png")
+
+    st.subheader("Campaign History")
+
+    left, right = st.columns(2)
+
+    with left:
+        show_figure("previous_campaign_outcome.png")
+
+    with right:
+        show_figure("campaign_contact_frequency.png")
+
+    st.subheader("Economic and Temporal Trends")
+    show_figure("numeric_correlation_heatmap.png")
+
+    left, right = st.columns(2)
+
+    with left:
+        show_figure("subscription_by_month.png")
+
+    with right:
+        show_figure("chronological_conversion_trend.png")
+
+    st.caption(
+        "EDA may describe excluded campaign features. "
+        "Those features are not supplied to the "
+        "pre-campaign predictive model."
     )
 
-    st.divider()
 
-    st.subheader("Final Test Targeting Performance")
+# ============================================================
+# TAB 5 — EXPLAINABILITY AND FAIRNESS
+# ============================================================
 
-    c1, c2, c3 = st.columns(3)
+with tab5:
+    st.header("Explainability and Fairness")
 
-    c1.metric(
-        "Top-Ranked Contacts",
-        f"{TEST_TOP20_CONTACTS:,}"
+    st.subheader("Permutation Feature Importance")
+
+    show_figure("permutation_importance.png")
+
+    st.caption(
+        "Feature importance was calculated on "
+        "validation data; it reflects predictive "
+        "association, not causal effects."
     )
 
-    c2.metric(
-        "Observed Subscriptions",
-        f"{TEST_TOP20_SUBSCRIPTIONS:,}"
-    )
+    st.subheader("Age Group Analysis")
 
-    c3.metric(
-        "Observed Top-20% Rate",
-        f"{TEST_TOP20_RATE:.2%}"
-    )
-
-    historical_comparison = pd.DataFrame({
-        "Selection": [
-            "Test-Period Average",
-            "Model Top 20%"
+    age = pd.DataFrame({
+        "Age Group": [
+            "Under 30", "30–44", "45–59", "60+"
         ],
-        "Subscription Rate (%)": [
-            TEST_PREVALENCE * 100,
-            TEST_TOP20_RATE * 100
+        "Records": [1038, 3801, 1239, 100],
+        "Selected": [508, 617, 62, 49],
+        "Subscribers Found": [97, 100, 14, 17]
+    })
+
+    age["Selection Rate (%)"] = (
+        age["Selected"] / age["Records"] * 100
+    )
+
+    age["Precision (%)"] = (
+        age["Subscribers Found"]
+        / age["Selected"] * 100
+    )
+
+    st.dataframe(
+        age.round(2),
+        hide_index=True,
+        use_container_width=True
+    )
+
+    show_figure("fairness_age_selection.png")
+
+    st.subheader("Occupation Group Analysis")
+
+    job = pd.DataFrame({
+        "Occupation": [
+            "admin.", "blue-collar", "entrepreneur",
+            "housemaid", "management", "retired",
+            "self-employed", "services", "student",
+            "technician", "unemployed", "unknown"
+        ],
+        "Records": [
+            1362, 2003, 226, 69, 400, 128,
+            175, 771, 159, 786, 80, 19
+        ],
+        "Selected": [
+            422, 164, 31, 2, 109, 69,
+            64, 59, 119, 185, 8, 4
+        ],
+        "Subscribers Found": [
+            84, 25, 7, 0, 15, 19,
+            7, 8, 25, 33, 4, 1
         ]
     })
 
-    fig = px.bar(
-        historical_comparison,
-        x="Selection",
-        y="Subscription Rate (%)",
-        text="Subscription Rate (%)",
-        title="Historical Test-Period Conversion Comparison"
+    job["Selection Rate (%)"] = (
+        job["Selected"] / job["Records"] * 100
     )
 
-    fig.update_traces(
-        texttemplate="%{text:.2f}%",
-        textposition="outside"
+    job["Precision (%)"] = (
+        job["Subscribers Found"]
+        / job["Selected"] * 100
     )
 
-    st.plotly_chart(
-        fig,
+    st.dataframe(
+        job.round(2),
+        hide_index=True,
         use_container_width=True
     )
 
-    st.caption(
-        "The full test-period average provides an "
-        "observational benchmark, not a randomized "
-        "control group."
+    st.warning(
+        "Some groups have small samples or very "
+        "few selected records. Differences in "
+        "selection and precision warrant further "
+        "investigation and do not by themselves "
+        "establish unlawful discrimination."
     )
 
-    st.divider()
 
-    st.subheader("Interactive Campaign Scenario")
+# ============================================================
+# TAB 6 — BUSINESS IMPACT
+# ============================================================
+
+with tab6:
+    st.header("Illustrative Business Impact")
+
+    st.write(
+        "Explore hypothetical cost and value assumptions "
+        "using the selected model's historical validation "
+        "rate at 20% capacity."
+    )
 
     contacts = st.slider(
-        "Planned outreach contacts",
-        min_value=100,
-        max_value=5000,
-        value=1000,
-        step=100
+        "Hypothetical number of calls",
+        100, 5000, 1000, 100
     )
 
-    left, right = st.columns(2)
+    c1, c2 = st.columns(2)
 
-    with left:
-
-        cost_per_contact = st.number_input(
-            "Hypothetical cost per contact ($)",
+    with c1:
+        cost = st.number_input(
+            "Cost per call ($)",
             min_value=0.0,
-            value=5.0,
-            step=1.0
+            value=5.0
         )
 
-    with right:
-
-        value_per_subscription = st.number_input(
-            "Hypothetical value per subscription ($)",
+    with c2:
+        value = st.number_input(
+            "Value per subscription ($)",
             min_value=0.0,
-            value=100.0,
-            step=10.0
+            value=100.0
         )
 
-    baseline_rate = TEST_PREVALENCE
-    model_rate = TEST_TOP20_RATE
+    validation_model_rate = 228 / 1236
 
-    baseline_subs = contacts * baseline_rate
-    model_subs = contacts * model_rate
+    baseline_subs = contacts * VAL_RATE
+    modeled_subs = contacts * validation_model_rate
 
-    contact_cost = contacts * cost_per_contact
+    cost_total = contacts * cost
 
     baseline_net = (
-        baseline_subs * value_per_subscription
-        - contact_cost
+        baseline_subs * value - cost_total
     )
 
-    model_net = (
-        model_subs * value_per_subscription
-        - contact_cost
+    modeled_net = (
+        modeled_subs * value - cost_total
     )
-
-    net_difference = model_net - baseline_net
 
     c1, c2, c3 = st.columns(3)
 
     c1.metric(
-        "Baseline Expected Subscriptions",
+        "Expected at Validation Average",
         f"{baseline_subs:.1f}"
     )
 
     c2.metric(
-        "Modeled Top-20% Subscriptions",
-        f"{model_subs:.1f}"
+        "Modeled at Top-20% Rate",
+        f"{modeled_subs:.1f}"
     )
 
     c3.metric(
         "Illustrative Net Difference",
-        f"${net_difference:,.2f}"
-    )
-
-    scenario_results = pd.DataFrame({
-        "Scenario": [
-            "Test-Period Average",
-            "Model Top 20%"
-        ],
-        "Expected Subscriptions": [
-            baseline_subs,
-            model_subs
-        ],
-        "Hypothetical Net Value ($)": [
-            baseline_net,
-            model_net
-        ]
-    })
-
-    st.dataframe(
-        scenario_results.round(2),
-        hide_index=True,
-        use_container_width=True
-    )
-
-    st.warning(
-        "These results are hypothetical extrapolations, "
-        "not realized financial returns or causal "
-        "estimates of marketing effectiveness. "
-        "The selected-customer rate applies to the "
-        "top-ranked 20% of the historical test sample. "
-        "For larger scenarios, a sufficiently large "
-        "eligible customer population is assumed."
-    )
-
-    st.divider()
-
-    st.subheader("Business Recommendation")
-
-    st.markdown("""
-    The final model achieved approximately
-    **1.20× conversion lift**, below the
-    predefined **1.50× acceptance target**.
-
-    Although the model identified higher-ranking
-    customers, the improvement was insufficient
-    to justify a controlled business pilot under
-    the project's original criteria.
-
-    Further investigation of distribution shift,
-    probability calibration, and fairness is
-    recommended before operational use.
-    """)
-
-
-# ============================================================
-# TAB 4 - EXPLORATORY DATA ANALYSIS
-# ============================================================
-
-with tab4:
-
-    st.header("Exploratory Data Analysis")
-
-    st.write(
-        "Examine historical subscription patterns "
-        "across customer characteristics, campaign "
-        "interactions, economic indicators, and time."
-    )
-
-    st.divider()
-
-    section_intro(
-        "Subscription Distribution",
-        "The dataset contains 41,188 records, with "
-        "4,640 subscriptions and an overall "
-        "subscription rate of approximately 11.27%."
-    )
-
-    show_figure(
-        "target_distribution.png"
+        f"${modeled_net - baseline_net:,.2f}"
     )
 
     st.caption(
-        "Class imbalance is one reason accuracy "
-        "alone is not sufficient to assess the model."
+        "This illustrative calculation assumes enough "
+        "eligible customers to sustain the observed "
+        "top-20% validation rate. Values and costs are "
+        "hypothetical. It is not a causal revenue estimate."
     )
 
-    st.divider()
-
-    st.subheader("Customer Demographics")
-
-    left, right = st.columns(2)
-
-    with left:
-
-        show_figure(
-            "age_by_subscription.png"
-        )
-
-        show_figure(
-            "conversion_by_job.png"
-        )
-
-    with right:
-
-        show_figure(
-            "conversion_by_education.png"
-        )
-
-    st.caption(
-        "Historical differences across demographic "
-        "groups are observational and do not establish "
-        "causal relationships."
-    )
-
-    st.divider()
-
-    st.subheader("Previous Campaign Interactions")
-
-    left, right = st.columns(2)
-
-    with left:
-
-        show_figure(
-            "previous_campaign_outcome.png"
-        )
-
-    with right:
-
-        show_figure(
-            "campaign_contact_frequency.png"
-        )
-
-    st.markdown("""
-    Previous campaign outcomes were strongly
-    associated with later subscription behavior.
-
-    Customers with a previous successful outcome
-    had a substantially higher historical subscription
-    rate than customers without a previous success.
-
-    Contact frequency also varied with conversion,
-    although repeated contacts may reflect previous
-    unsuccessful outreach rather than a causal effect.
-    """)
-
-    st.divider()
-
-    st.subheader("Economic Indicators")
-
-    show_figure(
-        "numeric_correlation_heatmap.png"
-    )
-
-    st.caption(
-        "Spearman correlations describe associations "
-        "between numerical features and subscription "
-        "outcomes. They should not be interpreted "
-        "as causal effects."
-    )
-
-    st.divider()
-
-    st.subheader("Temporal Distribution Shift")
-
-    left, right = st.columns(2)
-
-    with left:
-
-        show_figure(
-            "subscription_by_month.png"
-        )
-
-    with right:
-
-        show_figure(
-            "chronological_conversion_trend.png"
-        )
-
-    st.warning(
-        "Subscription rates changed sharply across "
-        "chronological record blocks. Month-level "
-        "aggregation also combines observations "
-        "from multiple years. This historical change "
-        "is a major limitation of the predictive model."
+    st.error(
+        "Final holdout warning: the selected model "
+        "achieved only 0.67× lift in the test period. "
+        "The validation scenario should not be used "
+        "as a forecast of future financial benefit."
     )
 
 
 # ============================================================
-# TAB 5 - EXPLAINABILITY AND FAIRNESS
-# ============================================================
-
-with tab5:
-
-    st.header("Explainability and Fairness")
-
-    st.write(
-        "Review which predictors influence model "
-        "ranking and examine subgroup differences "
-        "in proposed outreach selection."
-    )
-
-    st.divider()
-
-    st.subheader("Permutation Feature Importance")
-
-    show_figure(
-        "permutation_importance.png",
-        "Permutation importance measures the reduction "
-        "in validation Average Precision when an "
-        "original input feature is shuffled."
-    )
-
-    st.info(
-        "Features related to prior campaign interactions "
-        "and timing were influential. Importance "
-        "represents predictive association rather "
-        "than a causal relationship."
-    )
-
-    st.divider()
-
-    st.subheader("Selection Rates by Age Group")
-
-    show_figure(
-        "fairness_age_selection.png"
-    )
-
-    age_fairness = pd.DataFrame({
-        "Age Group": [
-            "Under 30",
-            "30–44",
-            "45–59",
-            "60+"
-        ],
-        "Customers": [
-            1038,
-            3801,
-            1239,
-            100
-        ],
-        "Selection Rate (%)": [
-            23.41,
-            17.23,
-            21.31,
-            74.00
-        ]
-    })
-
-    st.dataframe(
-        age_fairness,
-        hide_index=True,
-        use_container_width=True
-    )
-
-    st.caption(
-        "The 60+ category contains only 100 validation "
-        "observations. Small sample sizes limit "
-        "the reliability of subgroup comparisons."
-    )
-
-    st.divider()
-
-    st.subheader("Age-Group Selection Comparison")
-
-    fig = px.bar(
-        age_fairness,
-        x="Age Group",
-        y="Selection Rate (%)",
-        text="Selection Rate (%)",
-        title="Outreach Selection Rate by Age Group"
-    )
-
-    fig.update_traces(
-        texttemplate="%{text:.2f}%",
-        textposition="outside"
-    )
-
-    fig.add_hline(
-        y=20,
-        line_dash="dash",
-        line_color="gray",
-        annotation_text="Overall Capacity: 20%"
-    )
-
-    st.plotly_chart(
-        fig,
-        use_container_width=True
-    )
-
-    st.divider()
-
-    st.subheader("Occupation-Level Observations")
-
-    st.markdown("""
-    The validation analysis also revealed differences
-    in model selection rates across occupations.
-
-    Examples include:
-
-    - Students: approximately 66.04% selected.
-    - Retired customers: approximately 67.97% selected.
-    - Blue-collar customers: approximately 12.48% selected.
-
-    These findings require additional analysis of
-    sample sizes, observed outcomes, and the impact
-    of the model's targeting decisions.
-    """)
-
-    st.divider()
-
-    st.subheader("Responsible Use and Limitations")
-
-    st.warning(
-        "Selection-rate differences do not automatically "
-        "establish unlawful discrimination or unfairness. "
-        "However, they warrant further evaluation, "
-        "particularly in financial-product marketing."
-    )
-
-    st.markdown("""
-    ### Model Limitations
-
-    - Historical Portuguese banking data (2008–2010).
-    - Significant temporal distribution shift.
-    - Final test conversion lift below 1.50×.
-    - Deterioration in probability calibration.
-    - No reliable unique customer identifiers.
-    - Prediction-time feature availability assumptions.
-    - Historical associations rather than causal effects.
-    - Potential age- and occupation-related disparities.
-
-    ### Responsible Deployment Recommendation
-
-    The model is an educational decision-support
-    prototype and should not be deployed for
-    operational financial marketing.
-
-    Additional evaluation, privacy and compliance
-    review, and prospective validation would be
-    required before any future pilot.
-    """)
-
-
-# ============================================================
-# 6. FOOTER
+# FOOTER
 # ============================================================
 
 st.divider()
 
 st.caption(
-    "Flatiron School — Data Analytics Capstone Project 2 | "
-    "UCI Bank Marketing Dataset | "
-    "Portuguese Banking Campaigns, 2008–2010"
-)
-
-st.caption(
-    "Educational machine learning demonstration. "
-    "No live customer predictions. "
-    "No operational deployment recommendation."
+    "Source: UCI Bank Marketing, Portuguese banking "
+    "campaigns (2008–2010). Research prototype only."
 )
