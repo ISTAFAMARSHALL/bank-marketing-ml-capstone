@@ -607,14 +607,14 @@ with tab5:
         age.round(2),
         hide_index=True,
         use_container_width=True
-        st.caption(
-            "Example interpretation: A 50% selection rate "
-            "means the model selected half of the customers "
-            "in that age group for outreach. A 20% precision "
-            "rate means one out of five selected customers "
-            "in that group actually subscribed. These "
-            "measure different aspects of model behavior."
-        )
+    )
+
+    st.caption(
+        "Example interpretation: A 50% selection rate "
+        "means the model selected half the customers "
+        "in that age group for outreach. A 20% precision "
+        "rate means one out of five selected customers "
+        "actually subscribed."
     )
 
     show_figure("fairness_age_selection.png")
@@ -655,27 +655,28 @@ with tab5:
         job.round(2),
         hide_index=True,
         use_container_width=True
-        st.markdown("### Interpreting Subgroup Differences")
-    
-        st.write(
-            "Different selection rates reveal how outreach "
-            "opportunities are distributed across groups. "
-            "Precision indicates how often selected customers "
-            "actually subscribed within each group."
-        )
-    
-        st.write(
-            "A group may receive more outreach opportunities "
-            "without achieving higher precision. Conversely, "
-            "a group with a low selection rate may still "
-            "contain customers with strong subscription outcomes."
-        )
-    
-        st.caption(
-            "Subgroup comparisons are descriptive and depend "
-            "on the number of records and selected customers. "
-            "Small groups require especially careful interpretation."
-        )
+    )
+
+    st.markdown("### Interpreting Subgroup Differences")
+
+    st.write(
+        "Different selection rates reveal how outreach "
+        "opportunities are distributed across groups. "
+        "Precision indicates how often selected customers "
+        "actually subscribed within each group."
+    )
+
+    st.write(
+        "A group may receive more outreach opportunities "
+        "without achieving higher precision. Conversely, "
+        "a group with a low selection rate may still "
+        "contain customers with strong subscription outcomes."
+    )
+
+    st.caption(
+        "Subgroup comparisons are descriptive and depend "
+        "on the number of records and selected customers. "
+        "Small groups require especially careful interpretation."
     )
 
     st.warning(
