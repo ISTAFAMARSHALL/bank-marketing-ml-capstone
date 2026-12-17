@@ -323,9 +323,10 @@ with tab2:
                 )
 
                 st.caption(
-                    "Precision and capture rate in the "
-                    "table are proportions; multiply by "
-                    "100 to express them as percentages."
+                    "Precision measures the subscription rate among "
+                    "selected customers. Subscriber Capture Rate measures "
+                    "the percentage of all validation subscribers "
+                    "identified by each strategy."
                 )
 
                 fig = px.bar(
@@ -357,8 +358,19 @@ with tab2:
                     "original classifiers."
                 )
 
-    st.subheader("Original Five-Strategy Comparison")
-    show_figure("targeting_comparison.png")
+    with st.expander(
+        "View Original Five-Strategy Comparison",
+        expanded=False
+    ):
+        st.caption(
+            "This figure compares the original three "
+            "machine learning classifiers against random "
+            "selection and the prior-success rule. "
+            "The tuned selected model is included in "
+            "the interactive comparison above."
+        )
+    
+        show_figure("targeting_comparison.png")
 
     st.info(
         "Model selection used validation results only. "
