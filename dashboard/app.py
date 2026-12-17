@@ -317,7 +317,7 @@ with tab2:
                         ),
                         "Subscriber Capture Rate": st.column_config.NumberColumn(
                             "Subscriber Capture Rate",
-                            format="%percent"
+                            format="percent"
                         )
                     }
                 )
