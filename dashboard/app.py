@@ -560,18 +560,18 @@ with tab4:
 # ============================================================
 
 with tab5:
-    st.info(
-    "**Selection Rate** measures the percentage "
-    "of customers within a subgroup who were "
-    "selected for outreach.\n\n"
-    "**Precision Among Selected** measures the "
-    "percentage of selected customers in that "
-    "subgroup who actually subscribed.\n\n"
-    "A higher selection rate does not necessarily "
-    "indicate greater prediction accuracy."
-    )
-    
     st.header("Explainability and Fairness")
+
+    st.info(
+        "**Selection Rate** measures the percentage "
+        "of customers within a subgroup who were "
+        "selected for outreach.\n\n"
+        "**Precision Among Selected** measures the "
+        "percentage of selected customers in that "
+        "subgroup who actually subscribed.\n\n"
+        "A higher selection rate does not necessarily "
+        "indicate greater prediction accuracy."
+    )
 
     st.subheader("Permutation Feature Importance")
 
